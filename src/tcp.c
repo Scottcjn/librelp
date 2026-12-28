@@ -360,7 +360,12 @@ relpOsslAsn1StrLen(const ASN1_STRING *const str)
 static int
 relpTcpGetCN_ossl(X509 *const cert, char *const namebuf, const size_t lenNamebuf)
 {
+#if OPENSSL_VERSION_NUMBER >= 0x30000000L && !defined(LIBRESSL_VERSION_NUMBER)
+	/* OpenSSL 4 returns a const name; the lookup below takes one since 3.0 */
+	const X509_NAME *const subj = X509_get_subject_name(cert);
+#else
 	X509_NAME *const subj = X509_get_subject_name(cert);
+#endif
 	unsigned char *utf8 = NULL;
 	int idx;
 	int len;
